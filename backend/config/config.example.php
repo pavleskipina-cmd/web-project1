@@ -16,6 +16,8 @@ class Config
     public static function DB_NAME()     { return self::get_env('DB_NAME', 'fitpulse'); }
     public static function DB_USER()     { return self::get_env('DB_USER', 'root'); }
     public static function DB_PASSWORD() { return self::get_env('DB_PASSWORD', ''); }
+    public static function JWT_SECRET()  { return self::get_env('JWT_SECRET', ''); }
+    public static function JWT_EXPIRATION() { return (int) self::get_env('JWT_EXPIRATION', 3600); }
 
     // Public TheMealDB base API URL. Optional API keys are read only from the environment.
     public static function EXTERNAL_RECIPE_API_BASE_URL()

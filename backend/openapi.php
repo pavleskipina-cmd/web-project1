@@ -58,6 +58,38 @@ function fitpulseOpenApiDocument()
                 'role' => ['type' => 'string', 'enum' => ['admin', 'user']]
             ]
         ],
+        'AuthResponse' => [
+            'type' => 'object',
+            'required' => ['user', 'token'],
+            'properties' => [
+                'user' => ['$ref' => '#/components/schemas/User'],
+                'token' => ['type' => 'string']
+            ]
+        ],
+        'RegisterInput' => [
+            'type' => 'object',
+            'required' => ['name', 'email', 'password'],
+            'properties' => [
+                'name' => ['type' => 'string', 'maxLength' => 100],
+                'email' => ['type' => 'string', 'format' => 'email'],
+                'password' => ['type' => 'string', 'format' => 'password']
+            ]
+        ],
+        'LoginInput' => [
+            'type' => 'object',
+            'required' => ['email', 'password'],
+            'properties' => [
+                'email' => ['type' => 'string', 'format' => 'email'],
+                'password' => ['type' => 'string', 'format' => 'password']
+            ]
+        ],
+        'MeUpdateInput' => [
+            'type' => 'object',
+            'properties' => [
+                'name' => ['type' => 'string', 'maxLength' => 100],
+                'email' => ['type' => 'string', 'format' => 'email']
+            ]
+        ],
         'Workout' => [
             'type' => 'object',
             'required' => ['id', 'user_id', 'title', 'category'],
@@ -177,7 +209,15 @@ function fitpulseOpenApiDocument()
     $jsonError = [
         'application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]
     ];
-    $okArray = function ($schema) {
+    $unauthorizedResponse = [
+        'description' => 'Missing, invalid, or expired bearer token',
+        'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]
+    ];
+    $forbiddenResponse = [
+        'description' => 'Insufficient role',
+        'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]
+    ];
+    $okArray = function ($schema) use ($unauthorizedResponse) {
         return [
             '200' => [
                 'description' => 'Successful response',
@@ -189,10 +229,11 @@ function fitpulseOpenApiDocument()
                         ]
                     ]
                 ]
-            ]
+            ],
+            '401' => $unauthorizedResponse
         ];
     };
-    $crud = function ($tag, $path, $idName, $schema, $createInputSchema, $updateInputSchema, $nested = [], $restrictedDelete = false) use ($jsonError) {
+    $crud = function ($tag, $path, $idName, $schema, $createInputSchema, $updateInputSchema, $nested = [], $restrictedDelete = false) use ($jsonError, $unauthorizedResponse, $forbiddenResponse) {
         $paths = [];
         $idParameter = [
             'name' => 'id',
@@ -212,6 +253,7 @@ function fitpulseOpenApiDocument()
                     ]
                 ]
             ],
+            '401' => $unauthorizedResponse,
             '404' => ['description' => 'Related record not found', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]],
             '500' => ['description' => 'Unexpected server error', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]]
         ];
@@ -224,6 +266,7 @@ function fitpulseOpenApiDocument()
                 'responses' => [
                     '201' => ['description' => 'Created', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/' . $schema]]]],
                     '400' => ['description' => 'Invalid input', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]],
+                    '401' => $unauthorizedResponse,
                     '404' => ['description' => 'Related record not found', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]],
                     '500' => ['description' => 'Unexpected server error', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]]
                 ]
@@ -232,6 +275,7 @@ function fitpulseOpenApiDocument()
         $itemPath = rtrim($path, '/') . '/{id}';
         $deleteResponses = [
             '200' => ['description' => 'Deleted', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/DeleteConfirmation']]]],
+            '401' => $unauthorizedResponse,
             '404' => ['description' => 'Record not found', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]],
             '500' => ['description' => 'Unexpected server error', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]]
         ];
@@ -248,6 +292,7 @@ function fitpulseOpenApiDocument()
                 'parameters' => [$idParameter],
                 'responses' => [
                     '200' => ['description' => 'Successful response', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/' . $schema]]]],
+                    '401' => $unauthorizedResponse,
                     '404' => ['description' => 'Record not found', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]],
                     '500' => ['description' => 'Unexpected server error', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]]
                 ]
@@ -260,6 +305,7 @@ function fitpulseOpenApiDocument()
                 'responses' => [
                     '200' => ['description' => 'Updated', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/' . $schema]]]],
                     '400' => ['description' => 'Invalid input', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]],
+                    '401' => $unauthorizedResponse,
                     '404' => ['description' => 'Record not found', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]],
                     '500' => ['description' => 'Unexpected server error', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]]
                 ]
@@ -272,6 +318,7 @@ function fitpulseOpenApiDocument()
                 'responses' => [
                     '200' => ['description' => 'Updated', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/' . $schema]]]],
                     '400' => ['description' => 'Invalid input', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]],
+                    '401' => $unauthorizedResponse,
                     '404' => ['description' => 'Record not found', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]],
                     '500' => ['description' => 'Unexpected server error', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]]
                 ]
@@ -283,10 +330,63 @@ function fitpulseOpenApiDocument()
                 'responses' => $deleteResponses
             ]
         ];
+        if ($tag === 'Users') {
+            foreach ($paths as &$path_operations) {
+                foreach ($path_operations as &$operation) {
+                    $operation['responses']['403'] = $forbiddenResponse;
+                }
+            }
+            unset($path_operations, $operation);
+        }
         return $paths;
     };
 
     $paths = [];
+    $paths['/auth/register'] = [
+        'post' => [
+            'tags' => ['Auth'],
+            'summary' => 'Register a user account',
+            'security' => [],
+            'requestBody' => ['required' => true, 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/RegisterInput']]]],
+            'responses' => [
+                '201' => ['description' => 'Registered', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/AuthResponse']]]],
+                '400' => ['description' => 'Invalid input', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]],
+                '500' => ['description' => 'Unexpected server error', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]]
+            ]
+        ]
+    ];
+    $paths['/auth/login'] = [
+        'post' => [
+            'tags' => ['Auth'],
+            'summary' => 'Log in with email and password',
+            'security' => [],
+            'requestBody' => ['required' => true, 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/LoginInput']]]],
+            'responses' => [
+                '200' => ['description' => 'Authenticated', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/AuthResponse']]]],
+                '401' => ['description' => 'Invalid email or password', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]]
+            ]
+        ]
+    ];
+    $paths['/auth/me'] = [
+        'get' => [
+            'tags' => ['Auth'],
+            'summary' => 'Get the authenticated user',
+            'responses' => [
+                '200' => ['description' => 'Current user', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/User']]]],
+                '401' => $unauthorizedResponse
+            ]
+        ],
+        'put' => [
+            'tags' => ['Auth'],
+            'summary' => 'Update the authenticated user name or email',
+            'requestBody' => ['required' => true, 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/MeUpdateInput']]]],
+            'responses' => [
+                '200' => ['description' => 'Updated current user', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/User']]]],
+                '400' => ['description' => 'Invalid input', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]],
+                '401' => $unauthorizedResponse
+            ]
+        ]
+    ];
     $paths += $crud('Users', '/users', 'id', 'User', 'UserCreateInput', 'UserUpdateInput', [], true);
     $paths += $crud('Workouts', '/workouts', 'id', 'Workout', 'WorkoutInput', 'WorkoutInput', [
         ['name' => 'user_id', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'integer', 'minimum' => 1]]
@@ -337,6 +437,7 @@ function fitpulseOpenApiDocument()
             'responses' => [
                 '200' => ['description' => 'Normalized recipes', 'content' => ['application/json' => ['schema' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/Recipe']]]]],
                 '400' => ['description' => 'Invalid limit', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]],
+                '401' => $unauthorizedResponse,
                 '503' => ['description' => 'External recipe API unavailable', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]],
                 '500' => ['description' => 'Unexpected server error', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]]
             ]
@@ -354,6 +455,7 @@ function fitpulseOpenApiDocument()
             ['url' => '/backend', 'description' => 'FitPulse backend']
         ],
         'tags' => [
+            ['name' => 'Auth'],
             ['name' => 'Users'],
             ['name' => 'Workouts'],
             ['name' => 'Exercises'],
@@ -362,8 +464,16 @@ function fitpulseOpenApiDocument()
             ['name' => 'Recipes']
         ],
         'paths' => $paths,
+        'security' => [['bearerAuth' => []]],
         'components' => [
-            'schemas' => $schemas
+            'schemas' => $schemas,
+            'securitySchemes' => [
+                'bearerAuth' => [
+                    'type' => 'http',
+                    'scheme' => 'bearer',
+                    'bearerFormat' => 'JWT'
+                ]
+            ]
         ]
     ];
 }

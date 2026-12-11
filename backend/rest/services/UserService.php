@@ -54,6 +54,11 @@ class UserService extends BaseService
         return parent::add($user);
     }
 
+    public function get_authentication_record_by_email($email)
+    {
+        return $this->dao->get_authentication_record_by_email(strtolower(trim((string) $email)));
+    }
+
     public function update($user, $id)
     {
         $existing = $this->get_by_id($id);
