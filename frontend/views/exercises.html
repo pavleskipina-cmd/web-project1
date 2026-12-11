@@ -4,50 +4,42 @@
       <h1 class="h3 mb-1 text-gray-800">Exercises</h1>
       <p class="mb-0 text-muted">Browse exercises and organize your training library.</p>
     </div>
-    <button type="button" class="btn btn-primary shadow-sm">
+    <button type="button" class="btn btn-primary shadow-sm admin-only" id="showExerciseForm" hidden>
       <i class="fas fa-plus fa-sm text-white-50 me-2"></i>Add exercise
     </button>
   </div>
 
-  <div class="row">
-    <div class="col-xl-4 col-md-6 mb-4">
-      <div class="card shadow h-100">
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-start mb-3">
-            <h5 class="card-title mb-0">Barbell Bench Press</h5>
-            <i class="fas fa-dumbbell text-primary"></i>
+  <div class="card shadow mb-4 admin-only" id="exerciseEditor" hidden>
+    <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary" id="exerciseFormTitle">Add exercise</h6></div>
+    <div class="card-body">
+      <div class="alert alert-danger" id="exerciseError" role="alert" hidden></div>
+      <form id="exerciseForm" novalidate>
+        <input type="hidden" id="exerciseId">
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label for="exerciseWorkoutId" class="form-label">Workout</label>
+            <select class="form-select" id="exerciseWorkoutId" required><option value="">Select a workout</option></select>
           </div>
-          <span class="badge bg-primary-subtle text-primary-emphasis me-1">Chest</span>
-          <span class="badge bg-secondary-subtle text-secondary-emphasis">Triceps</span>
-          <p class="card-text small text-muted mt-3 mb-0">Compound push exercise for upper-body strength.</p>
-        </div>
-      </div>
-    </div>
-    <div class="col-xl-4 col-md-6 mb-4">
-      <div class="card shadow h-100">
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-start mb-3">
-            <h5 class="card-title mb-0">Goblet Squat</h5>
-            <i class="fas fa-running text-success"></i>
+          <div class="col-md-4 mb-3">
+            <label for="exerciseName" class="form-label">Name</label>
+            <input type="text" class="form-control" id="exerciseName" maxlength="150" required>
           </div>
-          <span class="badge bg-success-subtle text-success-emphasis me-1">Quadriceps</span>
-          <span class="badge bg-warning-subtle text-warning-emphasis">Glutes</span>
-          <p class="card-text small text-muted mt-3 mb-0">Accessible lower-body movement for building strength.</p>
-        </div>
-      </div>
-    </div>
-    <div class="col-xl-4 col-md-6 mb-4">
-      <div class="card shadow h-100">
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-start mb-3">
-            <h5 class="card-title mb-0">Seated Cable Row</h5>
-            <i class="fas fa-grip-lines text-info"></i>
+          <div class="col-md-4 mb-3">
+            <label for="exerciseMuscleGroup" class="form-label">Muscle group</label>
+            <input type="text" class="form-control" id="exerciseMuscleGroup" maxlength="80" required>
           </div>
-          <span class="badge bg-info-subtle text-info-emphasis me-1">Back</span>
-          <span class="badge bg-dark-subtle text-dark-emphasis">Biceps</span>
-          <p class="card-text small text-muted mt-3 mb-0">Controlled pulling exercise for back development.</p>
+          <div class="col-md-3 mb-3">
+            <label for="exerciseSets" class="form-label">Default sets</label>
+            <input type="number" class="form-control" id="exerciseSets" min="1" required>
+          </div>
+          <div class="col-md-3 mb-3">
+            <label for="exerciseReps" class="form-label">Default reps</label>
+            <input type="number" class="form-control" id="exerciseReps" min="1" required>
+          </div>
         </div>
-      </div>
+        <button type="submit" class="btn btn-primary" id="exerciseSubmit">Save exercise</button>
+        <button type="button" class="btn btn-outline-secondary" id="exerciseCancel" hidden>Cancel edit</button>
+      </form>
     </div>
   </div>
 
@@ -56,21 +48,20 @@
       <h6 class="m-0 font-weight-bold text-primary">Exercise library</h6>
     </div>
     <div class="card-body">
+      <div class="alert alert-danger" id="exercisesLoadError" role="alert" hidden></div>
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
           <thead class="table-light">
             <tr>
               <th>Exercise</th>
-              <th>Primary muscle group</th>
-              <th>Type</th>
-              <th>Equipment</th>
+              <th>Muscle group</th>
+              <th>Default sets</th>
+              <th>Default reps</th>
+              <th>Workout</th>
+              <th class="text-end">Actions</th>
             </tr>
           </thead>
-          <tbody>
-            <tr><td>Plank</td><td><span class="badge bg-primary-subtle text-primary-emphasis">Core</span></td><td>Bodyweight</td><td>None</td></tr>
-            <tr><td>Romanian Deadlift</td><td><span class="badge bg-success-subtle text-success-emphasis">Hamstrings</span></td><td>Strength</td><td>Barbell</td></tr>
-            <tr><td>Shoulder Press</td><td><span class="badge bg-warning-subtle text-warning-emphasis">Shoulders</span></td><td>Strength</td><td>Dumbbells</td></tr>
-          </tbody>
+          <tbody id="exercisesTableBody"><tr><td colspan="6" class="text-muted">Loading exercises...</td></tr></tbody>
         </table>
       </div>
     </div>

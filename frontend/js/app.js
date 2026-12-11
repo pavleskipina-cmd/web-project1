@@ -5,13 +5,14 @@
     var standaloneRoutes = ["login", "register", "forgot-password", "admin"];
     var publicRoutes = ["login", "register", "forgot-password"];
     var protectedRoutes = ["dashboard", "workouts", "exercises", "nutrition", "reviews", "profile"];
+    var currentUser = Auth.getUser();
 
     function currentRoute() {
       return window.location.hash.substring(1) || "dashboard";
     }
 
     function updateAuthState() {
-      var user = Auth.getUser();
+      var user = Auth.isLoggedIn() ? (currentUser || Auth.getUser()) : null;
       var isAdmin = !!user && user.role === Constants.ADMIN_ROLE;
       var isUser = !!user && user.role === Constants.USER_ROLE;
 
@@ -34,6 +35,11 @@
       if (userDisplayName) {
         userDisplayName.textContent = user ? (user.name || user.email || "Account") : "Guest";
       }
+    }
+
+    function setCurrentUser(user) {
+      currentUser = user;
+      updateAuthState();
     }
 
     function guardRoute() {
@@ -80,16 +86,38 @@
       defaultView: "#dashboard"
     });
 
+    Object.keys(window.FitPulsePages || {}).forEach(function (routeName) {
+      app.route({
+        view: routeName,
+        onReady: window.FitPulsePages[routeName].onReady
+      });
+    });
+
+    window.FitPulseApp = {
+      refreshAuthState: updateAuthState,
+      setCurrentUser: setCurrentUser
+    };
+
     window.addEventListener("hashchange", updateRouteState);
     document.addEventListener("click", function (event) {
       var logoutLink = event.target.closest("#logoutLink");
       if (logoutLink) {
         event.preventDefault();
+        currentUser = null;
+        updateAuthState();
         Auth.logout();
       }
     });
 
     updateRouteState();
     app.run();
+
+    if (Auth.isLoggedIn()) {
+      RestClient.request("GET", "auth/me", undefined, setCurrentUser, function (message, xhr) {
+        if (xhr.status !== 401) {
+          Utils.showToast(message);
+        }
+      });
+    }
   });
 }(jQuery, window, document));

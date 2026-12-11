@@ -46,6 +46,9 @@
 
           if (xhr.status === 401 && !isPublicAuthEndpoint(endpoint)) {
             Auth.clear();
+            if (window.FitPulseApp) {
+              window.FitPulseApp.setCurrentUser(null);
+            }
             window.location.hash = "#login";
           }
 
