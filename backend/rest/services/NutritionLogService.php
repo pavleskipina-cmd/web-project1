@@ -37,7 +37,23 @@ class NutritionLogService extends BaseService
         }
     }
 
-    public function get_by_user_id($user_id)
+    public function get_all($current_user = null)
+    {
+        $this->assert_authenticated_user($current_user);
+        if ($current_user['role'] === Roles::ADMIN) {
+            return parent::get_all();
+        }
+        return $this->dao->get_by_user_id((int) $current_user['id']);
+    }
+
+    public function get_by_id($id, $current_user = null)
+    {
+        $log = parent::get_by_id($id);
+        $this->check_owner($log, $current_user);
+        return $log;
+    }
+
+    public function get_by_user_id($user_id, $current_user = null)
     {
         Validator::integer($user_id, 'user_id', 1);
 
@@ -45,11 +61,17 @@ class NutritionLogService extends BaseService
         if (!$user) {
             throw new NotFoundException("User not found.");
         }
+        $this->assert_authenticated_user($current_user);
+        if ($current_user['role'] !== Roles::ADMIN
+            && (int) $user_id !== (int) $current_user['id']
+        ) {
+            throw new ForbiddenException('You do not have permission to do this.');
+        }
 
         return $this->dao->get_by_user_id($user_id);
     }
 
-    public function get_by_user_and_date($user_id, $date)
+    public function get_by_user_and_date($user_id, $date, $current_user = null)
     {
         Validator::integer($user_id, 'user_id', 1);
         Validator::date($date, 'date');
@@ -58,7 +80,37 @@ class NutritionLogService extends BaseService
         if (!$user) {
             throw new NotFoundException("User not found.");
         }
+        $this->assert_authenticated_user($current_user);
+        if ($current_user['role'] !== Roles::ADMIN
+            && (int) $user_id !== (int) $current_user['id']
+        ) {
+            throw new ForbiddenException('You do not have permission to do this.');
+        }
 
         return $this->dao->get_by_user_and_date($user_id, $date);
+    }
+
+    public function add($log, $current_user = null)
+    {
+        $this->assert_authenticated_user($current_user);
+        $log['user_id'] = (int) $current_user['id'];
+        return parent::add($log);
+    }
+
+    public function update($log, $id, $current_user = null)
+    {
+        $existing = parent::get_by_id($id);
+        $this->check_owner($existing, $current_user);
+        $log['user_id'] = ($current_user['role'] === Roles::ADMIN)
+            ? $existing['user_id']
+            : (int) $current_user['id'];
+        return parent::update($log, $id, $current_user);
+    }
+
+    public function delete($id, $current_user = null)
+    {
+        $log = parent::get_by_id($id);
+        $this->check_owner($log, $current_user);
+        $this->dao->delete($id);
     }
 }

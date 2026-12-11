@@ -28,4 +28,17 @@ class ReviewDao extends BaseDao
             ['workout_id' => $workout_id]
         );
     }
+
+    public function get_by_workout_and_user_id($workout_id, $user_id)
+    {
+        return $this->query(
+            'SELECT * FROM reviews
+             WHERE workout_id = :workout_id AND user_id = :user_id
+             ORDER BY id',
+            [
+                'workout_id' => $workout_id,
+                'user_id' => $user_id
+            ]
+        );
+    }
 }

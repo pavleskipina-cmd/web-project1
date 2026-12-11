@@ -36,7 +36,23 @@ class WorkoutService extends BaseService
         }
     }
 
-    public function get_by_user_id($user_id)
+    public function get_all($current_user = null)
+    {
+        $this->assert_authenticated_user($current_user);
+        if ($current_user['role'] === Roles::ADMIN) {
+            return parent::get_all();
+        }
+        return $this->dao->get_by_user_id((int) $current_user['id']);
+    }
+
+    public function get_by_id($id, $current_user = null)
+    {
+        $workout = parent::get_by_id($id);
+        $this->check_owner($workout, $current_user);
+        return $workout;
+    }
+
+    public function get_by_user_id($user_id, $current_user = null)
     {
         Validator::integer($user_id, 'user_id', 1);
 
@@ -44,13 +60,37 @@ class WorkoutService extends BaseService
         if (!$user) {
             throw new NotFoundException("User not found.");
         }
+        $this->assert_authenticated_user($current_user);
+        if ($current_user['role'] !== Roles::ADMIN
+            && (int) $user_id !== (int) $current_user['id']
+        ) {
+            throw new ForbiddenException('You do not have permission to do this.');
+        }
 
         return $this->dao->get_by_user_id($user_id);
     }
 
-    public function delete($id)
+    public function add($workout, $current_user = null)
     {
-        $this->get_by_id($id);
+        $this->assert_authenticated_user($current_user);
+        $workout['user_id'] = (int) $current_user['id'];
+        return parent::add($workout);
+    }
+
+    public function update($workout, $id, $current_user = null)
+    {
+        $existing = parent::get_by_id($id);
+        $this->check_owner($existing, $current_user);
+        $workout['user_id'] = ($current_user['role'] === Roles::ADMIN)
+            ? $existing['user_id']
+            : (int) $current_user['id'];
+        return parent::update($workout, $id, $current_user);
+    }
+
+    public function delete($id, $current_user = null)
+    {
+        $workout = parent::get_by_id($id);
+        $this->check_owner($workout, $current_user);
 
         $exercises = $this->exercise_dao->get_by_workout_id($id);
         $reviews = $this->review_dao->get_by_workout_id($id);

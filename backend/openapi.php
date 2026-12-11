@@ -104,9 +104,8 @@ function fitpulseOpenApiDocument()
         ],
         'WorkoutInput' => [
             'type' => 'object',
-            'required' => ['user_id', 'title', 'category'],
+            'required' => ['title', 'category'],
             'properties' => [
-                'user_id' => ['type' => 'integer', 'minimum' => 1],
                 'title' => ['type' => 'string', 'maxLength' => 150],
                 'description' => ['type' => 'string', 'nullable' => true],
                 'category' => ['type' => 'string', 'maxLength' => 80]
@@ -149,9 +148,8 @@ function fitpulseOpenApiDocument()
         ],
         'NutritionLogInput' => [
             'type' => 'object',
-            'required' => ['user_id', 'meal_type', 'calories', 'protein_grams', 'date'],
+            'required' => ['meal_type', 'calories', 'protein_grams', 'date'],
             'properties' => [
-                'user_id' => ['type' => 'integer', 'minimum' => 1],
                 'meal_type' => ['type' => 'string', 'maxLength' => 50],
                 'calories' => ['type' => 'integer', 'minimum' => 0],
                 'protein_grams' => ['type' => 'number', 'format' => 'float', 'minimum' => 0],
@@ -172,9 +170,8 @@ function fitpulseOpenApiDocument()
         ],
         'ReviewInput' => [
             'type' => 'object',
-            'required' => ['user_id', 'workout_id', 'rating'],
+            'required' => ['workout_id', 'rating'],
             'properties' => [
-                'user_id' => ['type' => 'integer', 'minimum' => 1],
                 'workout_id' => ['type' => 'integer', 'minimum' => 1],
                 'rating' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 5],
                 'comment' => ['type' => 'string', 'nullable' => true]
@@ -214,7 +211,7 @@ function fitpulseOpenApiDocument()
         'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]
     ];
     $forbiddenResponse = [
-        'description' => 'Insufficient role',
+        'description' => 'Insufficient role or record ownership',
         'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]]
     ];
     $okArray = function ($schema) use ($unauthorizedResponse) {
@@ -337,6 +334,26 @@ function fitpulseOpenApiDocument()
                 }
             }
             unset($path_operations, $operation);
+        } elseif ($tag === 'Workouts' || $tag === 'Nutrition Logs') {
+            foreach ($paths as &$path_operations) {
+                foreach ($path_operations as &$operation) {
+                    $operation['responses']['403'] = $forbiddenResponse;
+                }
+            }
+            unset($path_operations, $operation);
+        } elseif ($tag === 'Exercises') {
+            $paths[$path]['get']['responses']['403'] = $forbiddenResponse;
+            $paths[$path]['post']['responses']['403'] = $forbiddenResponse;
+            $paths[$itemPath]['put']['responses']['403'] = $forbiddenResponse;
+            $paths[$itemPath]['patch']['responses']['403'] = $forbiddenResponse;
+            $paths[$itemPath]['delete']['responses']['403'] = $forbiddenResponse;
+        } elseif ($tag === 'Reviews') {
+            $paths[$path]['get']['responses']['403'] = $forbiddenResponse;
+            $paths[$path]['post']['responses']['403'] = $forbiddenResponse;
+            $paths[$itemPath]['get']['responses']['403'] = $forbiddenResponse;
+            $paths[$itemPath]['put']['responses']['403'] = $forbiddenResponse;
+            $paths[$itemPath]['patch']['responses']['403'] = $forbiddenResponse;
+            $paths[$itemPath]['delete']['responses']['403'] = $forbiddenResponse;
         }
         return $paths;
     };
@@ -407,9 +424,11 @@ function fitpulseOpenApiDocument()
     $paths['/users/{id}/workouts'] = [
         'get' => ['tags' => ['Workouts'], 'parameters' => [$idParam], 'responses' => $okArray('Workout')]
     ];
+    $paths['/users/{id}/workouts']['get']['responses']['403'] = $forbiddenResponse;
     $paths['/workouts/{id}/exercises'] = [
         'get' => ['tags' => ['Exercises'], 'parameters' => [$idParam], 'responses' => $okArray('Exercise')]
     ];
+    $paths['/workouts/{id}/exercises']['get']['responses']['403'] = $forbiddenResponse;
     $paths['/users/{id}/nutrition-logs'] = [
         'get' => [
             'tags' => ['Nutrition Logs'],
@@ -420,9 +439,11 @@ function fitpulseOpenApiDocument()
             'responses' => $okArray('NutritionLog')
         ]
     ];
+    $paths['/users/{id}/nutrition-logs']['get']['responses']['403'] = $forbiddenResponse;
     $paths['/users/{id}/reviews'] = [
         'get' => ['tags' => ['Reviews'], 'parameters' => [$idParam], 'responses' => $okArray('Review')]
     ];
+    $paths['/users/{id}/reviews']['get']['responses']['403'] = $forbiddenResponse;
     $paths['/workouts/{id}/reviews'] = [
         'get' => ['tags' => ['Reviews'], 'parameters' => [$idParam], 'responses' => $okArray('Review')]
     ];

@@ -13,7 +13,7 @@ class RoleMiddleware
     {
         $user = Flight::get('user');
         if (!is_array($user) || !in_array($user['role'] ?? null, $this->allowed_roles, true)) {
-            throw new ForbiddenException('You do not have permission to access this resource.');
+            throw new ForbiddenException('You do not have permission to do this.');
         }
     }
 }

@@ -36,7 +36,7 @@ class UserService extends BaseService
         }
     }
 
-    public function add($user)
+    public function add($user, $current_user = null)
     {
         if (!isset($user['role']) || trim((string) $user['role']) === '') {
             $user['role'] = 'user';
@@ -59,7 +59,7 @@ class UserService extends BaseService
         return $this->dao->get_authentication_record_by_email(strtolower(trim((string) $email)));
     }
 
-    public function update($user, $id)
+    public function update($user, $id, $current_user = null)
     {
         $existing = $this->get_by_id($id);
         $user = array_merge($existing, $user);
@@ -71,9 +71,13 @@ class UserService extends BaseService
         return parent::update($user, $id);
     }
 
-    public function delete($id)
+    public function delete($id, $current_user = null)
     {
         $this->get_by_id($id);
+        $this->assert_authenticated_user($current_user);
+        if ((int) $id === (int) $current_user['id']) {
+            throw new ForbiddenException('You cannot delete your own account.');
+        }
 
         $dependent_types = [];
         if (!empty($this->workout_dao->get_by_user_id($id))) {
