@@ -6,7 +6,7 @@
   var projectPath = frontendMatch ? frontendMatch[1] : pathname;
 
   window.Constants = {
-    API_BASE_URL: window.location.origin + projectPath + "/backend/index.php",
+    API_BASE_URL: window.location.origin + projectPath + "/backend",
     ADMIN_ROLE: "admin",
     USER_ROLE: "user",
     TOKEN_KEY: "fitpulse_token"

@@ -20,6 +20,21 @@ require_once __DIR__ . '/rest/services/RecipeService.php';
 
 header('Content-Type: application/json');
 
+$request = Flight::request();
+$base_segments = explode('/', $request->base);
+$encoded_base = implode('/', array_map(function ($segment) {
+    return rawurlencode(rawurldecode($segment));
+}, $base_segments));
+if ($request->base !== $encoded_base) {
+    $request->base = $encoded_base;
+    if (strpos($request->url, $encoded_base) === 0) {
+        $request->url = substr($request->url, strlen($encoded_base));
+        if ($request->url === '') {
+            $request->url = '/';
+        }
+    }
+}
+
 function fitpulse_request_data()
 {
     $request = Flight::request();
