@@ -27,13 +27,10 @@ class RecipeService
         Validator::integer($limit, 'limit', 1, 20);
         $limit = (int) $limit;
 
-        $url = $this->base_url . '/search.php?s=' . rawurlencode($term);
+        $url = $this->buildSearchUrl($term);
         $headers = [
             'Accept: application/json'
         ];
-        if ($this->api_key !== '') {
-            $headers[] = 'X-API-Key: ' . $this->api_key;
-        }
 
         if (!function_exists('curl_init')) {
             Logger::error('RecipeService: cURL is unavailable.');
@@ -100,6 +97,21 @@ class RecipeService
             $recipes[] = $this->normalizeMeal($meal);
         }
         return $recipes;
+    }
+
+    protected function buildSearchUrl($term)
+    {
+        $base_url = $this->base_url;
+        if ($this->api_key !== '') {
+            if (preg_match('~/(v[0-9]+)(?:/[^/]+)?$~', $base_url, $version)) {
+                $base_url = substr($base_url, 0, -strlen($version[0]))
+                    . '/' . $version[1] . '/' . rawurlencode($this->api_key);
+            } else {
+                $base_url .= '/' . rawurlencode($this->api_key);
+            }
+        }
+
+        return $base_url . '/search.php?s=' . rawurlencode($term);
     }
 
     protected function normalizeMeal($meal)
