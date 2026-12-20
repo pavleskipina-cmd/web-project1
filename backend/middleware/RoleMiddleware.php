@@ -17,3 +17,4 @@ class RoleMiddleware
         }
     }
 }
+//uses authMiddleware to check if user is logged in and has the required role to access the route. If not, it throws a ForbiddenException.

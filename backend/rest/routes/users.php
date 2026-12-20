@@ -29,3 +29,4 @@ Flight::route('DELETE /users/@id:[0-9]+', function ($id) {
         'message' => 'User deleted successfully.'
     ], 200);
 });
+//ADMIN only access to all users, GET, POST, PUT, PATCH, DELETE.

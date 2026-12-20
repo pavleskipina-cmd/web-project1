@@ -107,8 +107,8 @@ CREATE TABLE `reviews` (
   COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `users` (`id`, `name`, `email`, `password_hash`, `role`, `created_at`) VALUES
-    (1, 'Alex Morgan', 'alex.morgan@example.com', '$2y$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'admin', '2026-01-05 09:00:00'),
-    (2, 'Jordan Lee', 'jordan.lee@example.com', '$2y$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user', '2026-01-06 10:30:00'),
+    (1, 'Alex Morgan', 'alex.morgan@example.com', '$2y$10$OmiTZDiir2Xpj2McWp6sGewaB1Z.yaXj.0uE1s3qbu1uIKckm8UvC', 'admin', '2026-01-05 09:00:00'),
+    (2, 'Jordan Lee', 'jordan.lee@example.com', '$2y$10$qwwPWZUu3EFXoh6tXhOJE.TcZjOxUJw9hMfY7JtWEVW35AclF..oi', 'user', '2026-01-06 10:30:00'),
     (3, 'Taylor Smith', 'taylor.smith@example.com', '$2y$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user', '2026-01-07 14:15:00');
 
 INSERT INTO `workouts` (`id`, `user_id`, `title`, `description`, `category`, `created_at`) VALUES

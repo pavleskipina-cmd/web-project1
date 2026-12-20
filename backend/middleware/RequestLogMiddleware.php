@@ -9,7 +9,7 @@ class RequestLogMiddleware
         $this->started_at = microtime(true);
         register_shutdown_function([$this, 'log_request']);
     }
-
+    
     public function log_request()
     {
         $request = Flight::request();

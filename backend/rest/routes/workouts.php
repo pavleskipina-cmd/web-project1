@@ -39,3 +39,4 @@ Flight::route('DELETE /workouts/@id:[0-9]+', function ($id) {
         'message' => 'Workout deleted successfully.'
     ], 200);
 });
+//ADMIN only access to all workouts, GET, POST, PUT, PATCH, DELETE. Users can only access their own workouts.
