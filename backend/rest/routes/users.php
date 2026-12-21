@@ -24,8 +24,9 @@ Flight::route('PATCH /users/@id:[0-9]+', function ($id) {
 });
 
 Flight::route('DELETE /users/@id:[0-9]+', function ($id) {
-    Flight::userService()->delete((int) $id);
+    Flight::userService()->delete((int) $id, Flight::get('user'));
     Flight::json([
         'message' => 'User deleted successfully.'
     ], 200);
 });
+//ADMIN only access to all users, GET, POST, PUT, PATCH, DELETE.

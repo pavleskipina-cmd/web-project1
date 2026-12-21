@@ -2,55 +2,58 @@
   <div class="d-sm-flex align-items-center justify-content-between mb-4">
     <div>
       <h1 class="h3 mb-1 text-gray-800">Nutrition</h1>
-      <p class="mb-0 text-muted">Track today's calories and macronutrients.</p>
+      <p class="mb-0 text-muted">Track calories and protein from your nutrition logs.</p>
     </div>
-    <button type="button" class="btn btn-primary shadow-sm">
+    <button type="button" class="btn btn-primary shadow-sm" id="showNutritionForm">
       <i class="fas fa-plus fa-sm text-white-50 me-2"></i>Add food
     </button>
   </div>
 
+  <div class="card shadow mb-4" id="nutritionEditor">
+    <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary" id="nutritionFormTitle">Add nutrition log</h6></div>
+    <div class="card-body">
+      <div class="alert alert-danger" id="nutritionError" role="alert" hidden></div>
+      <form id="nutritionForm" novalidate>
+        <input type="hidden" id="nutritionLogId">
+        <div class="row">
+          <div class="col-md-3 mb-3">
+            <label for="nutritionMealType" class="form-label">Meal type or short name</label>
+            <input type="text" class="form-control" id="nutritionMealType" maxlength="50" placeholder="Breakfast" required>
+          </div>
+          <div class="col-md-3 mb-3">
+            <label for="nutritionCalories" class="form-label">Calories (kcal)</label>
+            <input type="number" class="form-control" id="nutritionCalories" min="0" required>
+          </div>
+          <div class="col-md-3 mb-3">
+            <label for="nutritionProtein" class="form-label">Protein (g)</label>
+            <input type="number" class="form-control" id="nutritionProtein" min="0" step="0.1" required>
+          </div>
+          <div class="col-md-3 mb-3">
+            <label for="nutritionDate" class="form-label">Date</label>
+            <input type="date" class="form-control" id="nutritionDate" required>
+          </div>
+        </div>
+        <p class="small text-muted">Nutrition values are entered by you; recipe search does not estimate calories or protein.</p>
+        <button type="submit" class="btn btn-primary" id="nutritionSubmit">Save log</button>
+        <button type="button" class="btn btn-outline-secondary" id="nutritionCancel" hidden>Cancel edit</button>
+      </form>
+    </div>
+  </div>
+
   <div class="row">
-    <div class="col-xl-3 col-md-6 mb-4">
+    <div class="col-md-6 mb-4">
       <div class="card border-left-primary shadow h-100 py-2">
         <div class="card-body">
-          <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Calories</div>
-          <div class="h5 mb-0 font-weight-bold text-gray-800">1,240 / 2,200 kcal</div>
-          <div class="progress mt-3" role="progressbar" aria-label="Calories consumed" aria-valuenow="56" aria-valuemin="0" aria-valuemax="100">
-            <div class="progress-bar bg-primary w-50"></div>
-          </div>
+          <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Calories logged</div>
+          <div class="h5 mb-0 font-weight-bold text-gray-800" id="nutritionCaloriesTotal">0 kcal</div>
         </div>
       </div>
     </div>
-    <div class="col-xl-3 col-md-6 mb-4">
+    <div class="col-md-6 mb-4">
       <div class="card border-left-success shadow h-100 py-2">
         <div class="card-body">
-          <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Protein</div>
-          <div class="h5 mb-0 font-weight-bold text-gray-800">92 / 160 g</div>
-          <div class="progress mt-3" role="progressbar" aria-label="Protein consumed" aria-valuenow="58" aria-valuemin="0" aria-valuemax="100">
-            <div class="progress-bar bg-success w-50"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="col-xl-3 col-md-6 mb-4">
-      <div class="card border-left-warning shadow h-100 py-2">
-        <div class="card-body">
-          <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Carbohydrates</div>
-          <div class="h5 mb-0 font-weight-bold text-gray-800">135 / 250 g</div>
-          <div class="progress mt-3" role="progressbar" aria-label="Carbohydrates consumed" aria-valuenow="54" aria-valuemin="0" aria-valuemax="100">
-            <div class="progress-bar bg-warning w-50"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="col-xl-3 col-md-6 mb-4">
-      <div class="card border-left-info shadow h-100 py-2">
-        <div class="card-body">
-          <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Fats</div>
-          <div class="h5 mb-0 font-weight-bold text-gray-800">41 / 70 g</div>
-          <div class="progress mt-3" role="progressbar" aria-label="Fats consumed" aria-valuenow="59" aria-valuemin="0" aria-valuemax="100">
-            <div class="progress-bar bg-info w-50"></div>
-          </div>
+          <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Protein logged</div>
+          <div class="h5 mb-0 font-weight-bold text-gray-800" id="nutritionProteinTotal">0 g</div>
         </div>
       </div>
     </div>
@@ -58,21 +61,16 @@
 
   <div class="row">
     <div class="col-lg-7 mb-4">
-      <div class="card shadow">
-        <div class="card-header py-3">
-          <h6 class="m-0 font-weight-bold text-primary">Today's log</h6>
-        </div>
+      <div class="card shadow h-100">
+        <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Nutrition logs</h6></div>
         <div class="card-body">
+          <div class="alert alert-danger" id="nutritionLoadError" role="alert" hidden></div>
           <div class="table-responsive">
             <table class="table align-middle mb-0">
               <thead class="table-light">
-                <tr><th>Meal</th><th>Food</th><th>Calories</th><th>Protein</th></tr>
+                <tr><th>Date</th><th>Meal</th><th>Calories</th><th>Protein</th><th class="text-end">Actions</th></tr>
               </thead>
-              <tbody>
-                <tr><td>Breakfast</td><td>Greek yogurt and berries</td><td>320 kcal</td><td>24 g</td></tr>
-                <tr><td>Lunch</td><td>Chicken quinoa bowl</td><td>520 kcal</td><td>38 g</td></tr>
-                <tr><td>Snack</td><td>Protein smoothie</td><td>400 kcal</td><td>30 g</td></tr>
-              </tbody>
+              <tbody id="nutritionTableBody"><tr><td colspan="5" class="text-muted">Loading nutrition logs...</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -80,13 +78,18 @@
     </div>
     <div class="col-lg-5 mb-4">
       <div class="card shadow h-100">
-        <div class="card-header py-3">
-          <h6 class="m-0 font-weight-bold text-primary">Recipe suggestions</h6>
-        </div>
-        <div class="card-body d-flex flex-column justify-content-center text-center">
-          <i class="fas fa-utensils fa-3x text-gray-300 mb-3"></i>
-          <h5 class="text-gray-800">TheMealDB integration coming soon</h5>
-          <p class="text-muted mb-0">Healthy recipe suggestions will appear here once the external recipe API is connected.</p>
+        <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Recipe search</h6></div>
+        <div class="card-body">
+          <form id="recipeSearchForm" class="mb-3">
+            <label for="recipeSearchTerm" class="form-label">Search TheMealDB</label>
+            <div class="input-group">
+              <input type="search" class="form-control" id="recipeSearchTerm" value="chicken" maxlength="100" required>
+              <button type="submit" class="btn btn-outline-primary" id="recipeSearchSubmit">Search</button>
+            </div>
+          </form>
+          <p class="small text-muted">Select a recipe to use its name in a nutrition log, then enter your own nutrition values.</p>
+          <div class="alert alert-danger" id="recipeError" role="alert" hidden></div>
+          <div class="row g-3" id="recipeResults" aria-live="polite"></div>
         </div>
       </div>
     </div>

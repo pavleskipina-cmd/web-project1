@@ -11,7 +11,8 @@
             <p class="text-muted mb-0">Start building healthier habits with FitPulse.</p>
           </div>
 
-          <form>
+          <form id="registerForm" novalidate>
+            <div class="alert alert-danger" id="registerError" role="alert" hidden></div>
             <div class="mb-3">
               <label for="registerName" class="form-label">Full name</label>
               <input type="text" class="form-control" id="registerName" name="name"
@@ -37,7 +38,7 @@
                 placeholder="Repeat your password" required>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100">Create account</button>
+            <button type="submit" class="btn btn-primary w-100" id="registerSubmit">Create account</button>
           </form>
 
           <p class="text-center text-muted small mt-4 mb-0">

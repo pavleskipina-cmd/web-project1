@@ -48,17 +48,17 @@ class ExerciseService extends BaseService
         }
     }
 
-    public function add($exercise)
+    public function add($exercise, $current_user = null)
     {
         return parent::add($this->normalize($exercise));
     }
 
-    public function update($exercise, $id)
+    public function update($exercise, $id, $current_user = null)
     {
         return parent::update($this->normalize($exercise), $id);
     }
 
-    public function get_by_workout_id($workout_id)
+    public function get_by_workout_id($workout_id, $current_user = null)
     {
         Validator::integer($workout_id, 'workout_id', 1);
 
@@ -66,6 +66,8 @@ class ExerciseService extends BaseService
         if (!$workout) {
             throw new NotFoundException("Workout not found.");
         }
+        $this->assert_authenticated_user($current_user);
+        $this->check_owner($workout, $current_user);
 
         return $this->dao->get_by_workout_id($workout_id);
     }

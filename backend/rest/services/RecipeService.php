@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../utils/exceptions.php';
 require_once __DIR__ . '/../../utils/validator.php';
+require_once __DIR__ . '/../../utils/Logger.php';
 require_once __DIR__ . '/../../config/config.php';
 
 class RecipeService
@@ -26,21 +27,19 @@ class RecipeService
         Validator::integer($limit, 'limit', 1, 20);
         $limit = (int) $limit;
 
-        $url = $this->base_url . '/search.php?s=' . rawurlencode($term);
+        $url = $this->buildSearchUrl($term);
         $headers = [
             'Accept: application/json'
         ];
-        if ($this->api_key !== '') {
-            $headers[] = 'X-API-Key: ' . $this->api_key;
-        }
 
         if (!function_exists('curl_init')) {
-            error_log('RecipeService: cURL is unavailable.');
+            Logger::error('RecipeService: cURL is unavailable.');
             throw new ExternalServiceException(
                 'The recipe service is temporarily unavailable. Please try again later.'
             );
         }
 
+        Logger::info('TheMealDB recipe search request started.');
         $curl = curl_init($url);
         curl_setopt_array($curl, [
             CURLOPT_RETURNTRANSFER => true,
@@ -56,14 +55,14 @@ class RecipeService
         curl_close($curl);
 
         if ($body === false || $curl_error !== '') {
-            error_log('RecipeService: external request failed: ' . $curl_error);
+            Logger::error('TheMealDB recipe search request failed.');
             throw new ExternalServiceException(
                 'The recipe service is temporarily unavailable. Please try again later.'
             );
         }
 
         if ($http_status < 200 || $http_status >= 300) {
-            error_log('RecipeService: external API returned HTTP ' . $http_status);
+            Logger::error('TheMealDB returned HTTP ' . $http_status . '.');
             throw new ExternalServiceException(
                 'The recipe service is temporarily unavailable. Please try again later.'
             );
@@ -71,23 +70,25 @@ class RecipeService
 
         $payload = json_decode((string) $body, true);
         if (json_last_error() !== JSON_ERROR_NONE || !is_array($payload) || !array_key_exists('meals', $payload)) {
-            error_log('RecipeService: external API returned invalid JSON.');
+            Logger::error('TheMealDB returned an invalid response.');
             throw new ExternalServiceException(
                 'The recipe service is temporarily unavailable. Please try again later.'
             );
         }
 
         if ($payload['meals'] === null) {
+            Logger::info('TheMealDB recipe search request succeeded (HTTP ' . $http_status . ').');
             return [];
         }
 
         if (!is_array($payload['meals'])) {
-            error_log('RecipeService: external API returned an invalid meals payload.');
+            Logger::error('TheMealDB returned an invalid meals payload.');
             throw new ExternalServiceException(
                 'The recipe service is temporarily unavailable. Please try again later.'
             );
         }
 
+        Logger::info('TheMealDB recipe search request succeeded (HTTP ' . $http_status . ').');
         $recipes = [];
         foreach (array_slice($payload['meals'], 0, $limit) as $meal) {
             if (!is_array($meal)) {
@@ -96,6 +97,21 @@ class RecipeService
             $recipes[] = $this->normalizeMeal($meal);
         }
         return $recipes;
+    }
+
+    protected function buildSearchUrl($term)
+    {
+        $base_url = $this->base_url;
+        if ($this->api_key !== '') {
+            if (preg_match('~/(v[0-9]+)(?:/[^/]+)?$~', $base_url, $version)) {
+                $base_url = substr($base_url, 0, -strlen($version[0]))
+                    . '/' . $version[1] . '/' . rawurlencode($this->api_key);
+            } else {
+                $base_url .= '/' . rawurlencode($this->api_key);
+            }
+        }
+
+        return $base_url . '/search.php?s=' . rawurlencode($term);
     }
 
     protected function normalizeMeal($meal)

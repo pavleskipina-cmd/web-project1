@@ -32,8 +32,8 @@ Endpoint:
 
 ## Roles
 
-- **Admin** - manages users, exercises, workouts, nutrition records, reviews, and administrative settings.
-- **User** - views workout and exercise information and manages their own workouts, nutrition logs, and reviews.
+- **Admin** - manages users, exercises, workouts, nutrition records, reviews, and administrative settings.for testing the password is 'password'.
+- **User** - views workout and exercise information and manages their own workouts, nutrition logs, and reviews.for testing the password is 'password'.
 
 ## Running the project
 

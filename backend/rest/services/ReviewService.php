@@ -38,7 +38,24 @@ class ReviewService extends BaseService
         }
     }
 
-    public function get_by_user_id($user_id)
+    public function get_all($current_user = null)
+    {
+        $this->assert_authenticated_user($current_user);
+        if ($current_user['role'] === Roles::ADMIN) {
+            return parent::get_all();
+        }
+        return $this->dao->get_by_user_id((int) $current_user['id']);
+    }
+
+    public function get_by_id($id, $current_user = null)
+    {
+        $this->assert_authenticated_user($current_user);
+        $review = parent::get_by_id($id);
+        $this->check_owner($review, $current_user);
+        return $review;
+    }
+
+    public function get_by_user_id($user_id, $current_user = null)
     {
         Validator::integer($user_id, 'user_id', 1);
 
@@ -46,11 +63,17 @@ class ReviewService extends BaseService
         if (!$user) {
             throw new NotFoundException("User not found.");
         }
+        $this->assert_authenticated_user($current_user);
+        if ($current_user['role'] !== Roles::ADMIN
+            && (int) $user_id !== (int) $current_user['id']
+        ) {
+            throw new ForbiddenException('You do not have permission to do this.');
+        }
 
         return $this->dao->get_by_user_id($user_id);
     }
 
-    public function get_by_workout_id($workout_id)
+    public function get_by_workout_id($workout_id, $current_user = null)
     {
         Validator::integer($workout_id, 'workout_id', 1);
 
@@ -58,7 +81,38 @@ class ReviewService extends BaseService
         if (!$workout) {
             throw new NotFoundException("Workout not found.");
         }
+        $this->assert_authenticated_user($current_user);
+        if ($current_user['role'] === Roles::ADMIN) {
+            return $this->dao->get_by_workout_id($workout_id);
+        }
 
-        return $this->dao->get_by_workout_id($workout_id);
+        return $this->dao->get_by_workout_and_user_id(
+            $workout_id,
+            (int) $current_user['id']
+        );
+    }
+
+    public function add($review, $current_user = null)
+    {
+        $this->assert_authenticated_user($current_user);
+        $review['user_id'] = (int) $current_user['id'];
+        return parent::add($review);
+    }
+
+    public function update($review, $id, $current_user = null)
+    {
+        $existing = parent::get_by_id($id);
+        $this->check_owner($existing, $current_user);
+        $review['user_id'] = ($current_user['role'] === Roles::ADMIN)
+            ? $existing['user_id']
+            : (int) $current_user['id'];
+        return parent::update($review, $id, $current_user);
+    }
+
+    public function delete($id, $current_user = null)
+    {
+        $review = parent::get_by_id($id);
+        $this->check_owner($review, $current_user);
+        $this->dao->delete($id);
     }
 }
